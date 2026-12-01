@@ -10,7 +10,8 @@
   --border: #383838;
 }
 html { scroll-behavior: smooth; }
-body, button, input, textarea, select, .logo, .post-title, .entry-header, .post-content {
+body, h1, h2, h3, h4, h5, h6, p, li, nav, footer, blockquote, table, summary,
+button, input, textarea, select, .logo, .post-title, .entry-header, .post-content {
   font-family: 'Syne', system-ui, sans-serif;
 }
 .logo { font-weight: 800; letter-spacing: -.05em; }
@@ -23,3 +24,11 @@ body, button, input, textarea, select, .logo, .post-title, .entry-header, .post-
 .button, .top-link { background: #E8000D; color: #FFFFFF; }
 .button:hover, .top-link:hover { background: #B8000A; }
 ::selection { background: #E8000D; color: #FFFFFF; }
+.portfolio-index { margin-top: 30px; }
+.portfolio-index h2 { margin-top: 58px; padding-top: 18px; border-top: 1px solid var(--border); letter-spacing: -.04em; }
+.portfolio-index h3 { margin-top: 30px; color: #FF3A43; font-size: 1.1rem; }
+.portfolio-index ul { list-style: none; padding: 0; }
+.portfolio-index li { margin: 10px 0; padding: 17px 20px; border: 1px solid var(--border); border-radius: 8px; background: var(--entry); line-height: 1.55; }
+.portfolio-index li:hover { border-color: #E8000D; }
+.portfolio-index li a { font-weight: 700; color: #F5F5F5; box-shadow: none; }
+.portfolio-index li a:hover { color: #FF3A43; }
