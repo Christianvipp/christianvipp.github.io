@@ -1,14 +1,14 @@
 baseURL: https://christianvipp.github.io/
 languageCode: en-us
-title: Christian.V
+title: Ayodeji Olatunbosun
 theme: hugo-PaperMod
 
 params:
   env: production
-  title: Christian.V Portfolio
+  title: Ayodeji Olatunbosun Portfolio
   description: "Cybersecurity research, practical labs, artificial intelligence, and robotics."
-  keywords: [Blog]
-  author: Christian.V
+  keywords: [Cybersecurity, Artificial Intelligence, Robotics, Research]
+  author: Ayodeji Olatunbosun
   dateFormat: "January 2, 2006"
   defaultTheme: dark
   disableThemeToggle: true
@@ -20,13 +20,13 @@ params:
   showtoc: true
 
   label:
-    text: "Christian.V"
+    text: "Ayodeji Olatunbosun"
     icon: "/images/hack.jpg"
     iconHeight: 25
 
   profileMode:
     enabled: true
-    title: Christian.V
+    title: Ayodeji Olatunbosun
     subtitle: "Cybersecurity • Artificial Intelligence • Robotics"
     imageUrl: "/images/hack.jpg"
     imageWidth: 130
