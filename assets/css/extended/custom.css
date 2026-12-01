@@ -1,0 +1,25 @@
+:root, .dark {
+  --theme: #0A0A0A;
+  --entry: #171717;
+  --primary: #F5F5F5;
+  --secondary: #B8B8B8;
+  --tertiary: #5D5D5D;
+  --content: #E5E5E5;
+  --code-block-bg: #171717;
+  --code-bg: #202020;
+  --border: #383838;
+}
+html { scroll-behavior: smooth; }
+body, button, input, textarea, select, .logo, .post-title, .entry-header, .post-content {
+  font-family: 'Syne', system-ui, sans-serif;
+}
+.logo { font-weight: 800; letter-spacing: -.05em; }
+#menu a:hover, .footer a:hover, .post-content a, .terms-tags a:hover { color: #E8000D; }
+.post-content a { box-shadow: 0 1px 0 #E8000D; }
+.post-content a:hover { color: #FF3A43; }
+.post-entry { border-color: #383838; }
+.post-entry:hover { border-color: #E8000D; transform: translateY(-2px); }
+.profile .profile_inner h1, .post-title, .first-entry .entry-header h1 { letter-spacing: -.045em; }
+.button, .top-link { background: #E8000D; color: #FFFFFF; }
+.button:hover, .top-link:hover { background: #B8000A; }
+::selection { background: #E8000D; color: #FFFFFF; }
