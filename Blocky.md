@@ -1,0 +1,40 @@
+`## User Enumeration (Wordpress)
+
+Just for a quick tip that for Wordpress, there is some simple way to enumerate users. One can use `http://10.10.10.37/index.php?author=<Number>` this to find users`
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+`Just for a quick tip that for Wordpress, there is some simple way to enumerate users. One can use `http://10.10.10.37/index.php?author=<Number>` this to find users. Using this technique, I was able to find the `notch` user.`
