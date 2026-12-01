@@ -6,7 +6,7 @@ theme: hugo-PaperMod
 params:
   env: production
   title: Christian.V Portfolio
-  description: "Network, Wireless & Web Hacking"
+  description: "Cybersecurity research, practical labs, artificial intelligence, and robotics."
   keywords: [Blog]
   author: Christian.V
   dateFormat: "January 2, 2006"
@@ -27,10 +27,15 @@ params:
   profileMode:
     enabled: true
     title: Christian.V
-    subtitle: "Penetration Tester | Red Teamer | CTFs"
+    subtitle: "Cybersecurity • Artificial Intelligence • Robotics"
     imageUrl: "/images/hack.jpg"
     imageWidth: 130
     imageHeight: 130
+    buttons:
+      - name: "Research & Write-ups"
+        url: "/posts/"
+      - name: "Portfolio"
+        url: "/portfolio/"
 
   socialIcons:
     - name: twitter
@@ -57,7 +62,7 @@ menu:
       url: /portfolio/
       weight: 2
     - identifier: blog
-      name: Blog
+      name: Research
       url: /posts/  # Updated to point to your posts folder
       weight: 3
     - identifier: projects-tools
