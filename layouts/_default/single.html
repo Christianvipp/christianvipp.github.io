@@ -1,0 +1,18 @@
+{{- define "main" }}
+<article class="research-article" id="content">
+  <a class="article-back" href="{{ .CurrentSection.RelPermalink }}">← All write-ups</a>
+  <header class="article-head">
+    <div class="article-kicker"><span class="article-dot"></span> FIELD NOTES / {{ .Section | upper }}</div>
+    <h1>{{ .Title }}</h1>
+    {{- with .Description }}<p class="article-description">{{ . }}</p>{{ end }}
+    <div class="article-byline"><span>AYODEJI OLATUNBOSUN</span><span><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time> · {{ .ReadingTime }} MIN READ</span></div>
+  </header>
+  <div class="article-layout">
+    <div class="article-body post-content">{{ .Content }}</div>
+    <aside class="article-aside" aria-label="On this page">
+      <div class="article-aside-inner"><span class="article-aside-label">ON THIS PAGE</span>{{ .TableOfContents }}</div>
+    </aside>
+  </div>
+  <footer class="article-end"><a href="{{ .CurrentSection.RelPermalink }}">← Back to all write-ups</a><a href="#top">Back to top ↑</a></footer>
+</article>
+{{- end }}
