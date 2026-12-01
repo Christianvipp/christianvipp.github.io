@@ -1,0 +1,15 @@
+{{- if lt hugo.Version "0.146.0" }}{{ errorf "Hugo v0.146.0 or greater is required" }}{{ end -}}
+<!DOCTYPE html>
+{{- $theme := site.Params.defaultTheme | default "auto" }}
+<html lang="{{ site.Language }}" dir="{{ .Language.LanguageDirection | default "auto" }}" data-theme="{{ $theme }}">
+<head>{{- partial "head.html" . }}</head>
+{{- if (or (ne .Kind "page") (eq .Layout "archives") (eq .Layout "search")) }}
+<body class="list" id="top">
+{{- else }}
+<body id="top">
+{{- end }}
+  {{ partialCached "header.html" . .Page }}
+  <main class="main" id="content">{{- block "main" . }}{{ end }}</main>
+  {{ partialCached "footer.html" . .Layout .Kind (.Param "hideFooter") (.Param "ShowCodeCopyButtons") }}
+</body>
+</html>
