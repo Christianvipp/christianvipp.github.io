@@ -3,7 +3,7 @@
 +++
 title = "Assertion101"
 date = 2024-11-03T10:24:00
-draft = false
+draft = true
 tags = ["LFI", "SUID exploitation"]
 +++
 
