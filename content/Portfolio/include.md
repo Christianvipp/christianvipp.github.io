@@ -1,9 +1,9 @@
 ---
-title: "Include THM-Medium-rated"
+title: "Include"
 date: 2026-01-06T21:46:30+00:00
 draft: false
-categories: [""]
-tags: []
+categories: ["TryHackMe"]
+tags: ["Medium"]
 ---
 
 
