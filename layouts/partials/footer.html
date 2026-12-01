@@ -1,0 +1,26 @@
+<footer class="footer site-footer">
+  <div class="site-footer-inner">
+    <span>AYODEJI OLATUNBOSUN</span>
+    <span>SECURITY · AI · ROBOTICS</span>
+    <a href="#top">BACK TO TOP ↑</a>
+  </div>
+</footer>
+{{- partial "extend_footer.html" . }}
+{{- if (.Param "ShowCodeCopyButtons") }}
+<script>
+document.querySelectorAll('pre > code').forEach((code) => {
+  const pre = code.parentElement;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'copy-code';
+  button.textContent = 'copy';
+  button.setAttribute('aria-label', 'Copy code');
+  button.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(code.textContent); button.textContent = 'copied!'; setTimeout(() => button.textContent = 'copy', 2000); }
+    catch (_) { button.textContent = 'select code to copy'; }
+  });
+  pre.style.position = 'relative';
+  pre.appendChild(button);
+});
+</script>
+{{- end }}
