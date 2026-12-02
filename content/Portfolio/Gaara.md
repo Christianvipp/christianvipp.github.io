@@ -1,4 +1,3 @@
-
 +++
 title = "Gaara"
 date = 2024-10-15T20:40:51
@@ -6,73 +5,72 @@ draft = false
 tags = ["Weak SSH Credentials", "SUID Privilege Escalation", "Information Disclosure", "Misconfigured Services"]
 +++
 
-Platform : Proving Grounds
+**Platform:** Proving Grounds
 
 ![2024-02-07_20-27.png](/images/2024-02-07_20-27.png)
 
-The target is active and responding to the ICMP ping request. 
+An ICMP echo response confirmed that the target was reachable.
 
-### Recon
+## Reconnaissance
 
-A quick rust scan to find the open ports on the targets.
+I used RustScan to identify open ports.
+
 ![2024-02-07_20-34.png](/images/2024-02-07_20-34.png)
 
-There are 2 open ports: 22 (SSH) and 80 (HTTP). 
+The scan found ports `22` and `80` open.
 
-### Scanning
+## Service enumeration
 
-Run an nmap scan to confirm and identify the versions of those services.
+I followed up with Nmap for service and version detection.
+
 ![2024-02-07_20-32.png](/images/2024-02-07_20-32.png)
 
-Yes, SSH and HTTP. Based on the banners (Debian), this is a Linux server.
+The banners identified SSH and HTTP and indicated a Debian-based Linux host.
 
-### Enumeration
+## Web enumeration
 
-Starting with the web server running on port 80.
+I opened the HTTP service on port `80`:
 
-Visiting the website:
 ![2024-02-07_20-39.png](/images/2024-02-07_20-39.png)
 
-An image of a cartoon/anime character and an email below. The source code didn't reveal anything interesting.
+The page contained an image and an email address. Its source did not expose a useful lead.
 
-Proceeding to fuzz for hidden endpoints.
+I checked for additional web paths.
 
 ![2024-02-07_20-53.png](/images/2024-02-07_20-53.png)
 
-Found nothing, just the image file. Feeling stuck.
+The scan found only the existing image file.
 
-### Exploitation
+## Initial access
 
-Since the name "Gaara" appeared, I tried using it to brute force the SSH server with the rockyou wordlist.
+I used the name `gaara` as a candidate SSH username and tested passwords from the `rockyou` wordlist.
 
 ![2024-02-07_20-52.png](/images/2024-02-07_20-52.png)
 
-Fortunately, I got a hit.
+The test returned a valid password.
 
-Logged in to the server and found the first flag in Gaara's home directory:
+I logged in as `gaara` and found the user flag in the home directory:
+
 ![2024-02-07_21-14.png](/images/2024-02-07_21-14.png)
 
-### Privilege Escalation
+## Privilege escalation
 
-After uploading LinPEAS and executing it, I found a binary, `/usr/bin/gdb`.
+LinPEAS identified `/usr/bin/gdb` as a possible escalation vector.
 
 ![2024-02-07_21-42.png](/images/2024-02-07_21-42.png)
 
-Checked GTFObins and found a technique to exploit the SUID bit for privilege escalation.
+I checked GTFOBins for a method using `gdb` with its SUID bit set.
 
 ![2024-02-07_21-45.png](/images/2024-02-07_21-45.png)
 
-The binary's full path needed to be specified.
+The technique required the full path to the executable.
 
 ![2024-02-07_21-47.png](/images/2024-02-07_21-47.png)
 
-Gained root privileges! The EUID is set to 0 (root). Retrieved the last flag in the root directory:
+The resulting shell reported effective UID `0`. I retrieved the root flag:
+
 ![2024-02-07_21-49.png](/images/2024-02-07_21-49.png)
 
-Last flag captured.
+## Outcome
 
----
-
-This box was quite easy and straightforward.
-
-**End!**
+A weak SSH password provided user access, and the SUID-enabled `gdb` binary provided root-level execution.
