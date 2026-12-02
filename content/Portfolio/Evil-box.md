@@ -5,62 +5,71 @@ draft = false
 +++
 
 
-## Platform : Proving Grounds  
-**Level**: Easy
+**Platform:** Proving Grounds · **Difficulty:** Easy
 
-### Reconnaissance:
+## Reconnaissance
 
-A rustscan as usual to find open ports, 22 and 80 opened.  
+RustScan identified ports `22` and `80` as open.
+
 ![Scan result](/images/2023-10-31_21-45.png)
 
-### Scanning:
+## Service enumeration
 
-Performed an nmap scan to find version information on the open ports and operating system identification using the aggressive nmap flag.  
+I ran an Nmap scan with aggressive detection to identify services, versions, and operating system indicators.
+
 ![Nmap scan](/images/2023-10-31_21-46.png)
 
-An Apache webserver is hosted on port 80, and SSH is running on port 22 as usual.
+The scan identified Apache on port `80` and SSH on port `22`.
 
-A quick visit to the website shows a default Apache webserver page.  
+The web server displayed the default Apache page.
+
 ![Default Apache page](/images/2023-10-31_23-43.png)
 
-I fuzzed for hidden directories and found a secret directory, which contained a file called `evil.php`.  
+Directory discovery identified a `/secret` path containing `evil.php`.
+
 ![Fuzzing result](/images/2023-10-31_22-18.png)
 
-Visiting the secret directory had no content, and `evil.php` was also empty, but it seemed like a good candidate for fuzzing. I initially thought of using `wfuzz`, but had issues installing it due to time constraints. So I used BurpSuite's intruder tool, which allowed me to fuzz two parameters using the "clustering bomb" payload.  
+The page did not show useful content, so I used Burp Suite Intruder to test parameter names and values with a cluster-bomb configuration.
+
 ![BurpSuite intruder](/images/2023-10-31_22-43.png)
 
-After starting the attack and analyzing the results, I noticed a difference in response length. It was a hit! The first parameter was vulnerable to Local File Inclusion (LFI).  
+A response-length difference identified a candidate parameter. Reading a local file through it confirmed local file inclusion (LFI).
+
 ![LFI exploit](/images/2023-10-31_22-44.png)
 
-I was able to view the `/etc/passwd` file.  
+The parameter returned the contents of `/etc/passwd`.
+
 ![passwd file](/images/2023-10-31_23-08.png)
 
-### Exploitation:
+## Initial access
 
-I initially thought of trying SSH log poisoning or brute-forcing SSH, but neither worked. However, I was able to read the `id_rsa` file of the user `mowree` and copied it to my attacker machine.  
+SSH log poisoning and password guessing did not produce access. The LFI path did allow me to retrieve `mowree`'s private SSH key.
+
 ![id_rsa found](/images/2023-10-31_23-11.png)
 
-Unfortunately, the `id_rsa` file was passphrase-protected. To crack the passphrase, I used `ssh2john` to convert the RSA file into a hash that John the Ripper could process.  
+The key was passphrase protected. I converted it to John the Ripper's format with `ssh2john`.
+
 ![ssh2john](/images/2023-10-31_23-13.png)
 
-After running John the Ripper, I successfully cracked the passphrase.  
+John the Ripper recovered the key passphrase.
+
 ![John the Ripper cracked the passphrase](/images/2023-10-31_23-13_1.png)
 
-I was then able to connect to the target via SSH.  
+I authenticated to SSH as `mowree` with the recovered key and passphrase.
+
 ![SSH connection](/images/2023-10-31_23-14.png)
 
 Once inside, I found the first flag in the user's directory.
 
-### Privilege Escalation:
+## Privilege escalation
 
-As time was limited, I transferred the `linpeas` script to the target for automated enumeration. Upon reviewing the results, I noticed that the `passwd` file was writable—indicating a serious misconfiguration.  
-I followed a guide on how to exploit a writable `passwd` file, generated a new password using `openssl`, and added it to the file to create a fake root user.  
+LinPEAS highlighted that `/etc/passwd` was writable by the current user, a configuration that permitted alteration of local account records.
+I generated a password hash with `openssl` and added an account entry with UID `0` to `/etc/passwd`.
+
 ![Privilege escalation](/images/2023-10-31_23-24.png)
 
-Switching to the new root user worked, and I successfully got the root flag.
+Switching to the new UID `0` account succeeded, allowing retrieval of the root flag.
 
-### Conclusion:
+## Outcome
 
-Got the root flag, and that's it. Thank you, hackers! Until next time, stay burped!
-
-**Vulnerabilities used**: LFI, writable `passwd` file.
+LFI exposed an SSH private key; a writable `/etc/passwd` file provided the route from user access to root.
