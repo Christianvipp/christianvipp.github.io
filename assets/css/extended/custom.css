@@ -92,7 +92,7 @@ body { background:#0A0A0A; color:#F5F5F5; }
 .article-end { border-top:1px solid #373737; margin-top:75px; padding-top:25px; display:flex; justify-content:space-between; gap:20px; }
 :focus-visible { outline:2px solid #E8000D; outline-offset:3px; }
 @media (max-width:900px) { .article-layout { grid-template-columns:1fr; } .article-aside { display:none; } .site-nav { gap:16px; } }
-@media (max-width:650px) { .site-top-inner { height:70px; gap:15px; } .site-nav { gap:12px; font-size:12px; } .site-nav a[href='/#about'] { display:none; } .site-github { display:none; } .main { padding-top:48px; padding-bottom:85px; } .article-head { margin-top:38px; } .article-byline { flex-direction:column; gap:8px; } .footer { line-height:1.8; } }
+@media (max-width:650px) { .site-top-inner { height:70px; gap:15px; } .site-nav { gap:12px; font-size:12px; } .site-nav a[href='/#about'], .site-nav a[href='/posts/'] { display:none; } .site-github { display:none; } .main { padding-top:48px; padding-bottom:85px; } .article-head { margin-top:38px; } .article-byline { flex-direction:column; gap:8px; } .footer { line-height:1.8; } }
 
 .site-footer-inner { display:flex; align-items:center; justify-content:space-between; gap:20px; }
 .site-footer-inner a { color:#FF3A43; text-decoration:none; }
