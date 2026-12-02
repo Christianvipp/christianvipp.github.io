@@ -1,104 +1,105 @@
-
 +++
 title = "Empire-breakout"
 date = 2024-11-07T04:26:45
 draft = false
 +++
-Recon : 
+## Reconnaissance
 
-rust scan
+I used RustScan for port discovery.
 
 ![2024-11-07_01-47.png](/images/2024-11-07_01-47.png)
 
-5 open ports.. 
+Five ports were open.
 
-Scan : 
-Nmap scan 
+## Service identification
+I used Nmap for service detection.
 
 ![2024-11-07_01-50.png](/images/2024-11-07_01-50.png)
 
-Http server running on apache, Samba server with V. smbd 4.6.2 and another http server hosted by miniserv on V. 1.981 also with 20000 on 1.830 
-
-OS runs on debian. 
+The results indicated Apache, Samba (`smbd 4.6.2`), and MiniServ web services, including ports `10000` and `20000`. The banners suggested Debian.
 
 
-Enumeration :
+## Enumeration
 
-Website running on port 80 shows default apache page.
+Port `80` displayed the default Apache page.
 
 ![2024-11-07_01-53.png](/images/2024-11-07_01-53.png)
 
-viewing it source code beneath shows a message.
+The page source contained an encoded message.
 
 ![2024-11-07_01-55.png](/images/2024-11-07_01-55.png)
 
-Using https:///dcode.fr 
-
-Decrypted it to this string..
+I decoded the message and retained the resulting string as a credential candidate.
 
 ![2024-11-07_01-56.png](/images/2024-11-07_01-56.png)
 
-keep it note, might be useful along the line..
+The decoded value was:
 
 
  `.2uqPEfj3D<P'a-3
 
-Port 139&445
+SMB enumeration on ports `139` and `445` followed.
 
 
-Using enum4linux, found 2 users, cyber & nobody.. 
+`enum4linux` identified the accounts `cyber` and `nobody`.
 
 
-tried the creds for webmin server on port 10000 but wasnt valid. 
+The candidate credential failed on port `10000`.
 
 
-Tried on webmin on port 20000 and it was valid.. 
+The same credential worked on the service at port `20000`.
 
 
 ![2024-11-07_02-54.png](/images/2024-11-07_02-54.png)
 
-Now, get an interactive shell. 
+## Initial access
 
-click on the command shell in the application side bar
+I opened the application’s command shell.
 
 ![2024-11-07_03-11.png](/images/2024-11-07_03-11.png)
 
-set up a listener. 
+I prepared a listener for a callback.
 
-since the application framework language runs on Perl, use a Perl payload
+I used a Perl callback payload.
+
 ![2024-11-07_03-13.png](/images/2024-11-07_03-13.png)
 
-to attempt a reverse connection..  
+I submitted the payload to the command shell.
 
 ![2024-11-07_03-19.png](/images/2024-11-07_03-19.png)
 
-got a shell and also the local.txt flag text. 
+The callback yielded a shell, from which I retrieved `local.txt`.
 
-There is a `tar` binary in the user's directory.. ![2024-11-07_03-54.png](/images/2024-11-07_03-54.png)
+## Privilege escalation
+I investigated a `tar` binary available in the user directory. ![2024-11-07_03-54.png](/images/2024-11-07_03-54.png)
 
 
-checking gtfobins.. 
+GTFOBins described a file-read technique for `tar`.
 
-ability to read files..
+I tested whether the binary could read restricted files.
 
 ![2024-11-07_03-55.png](/images/2024-11-07_03-55.png)
 
-Try to read the passwd file..
+I first requested `/etc/passwd`.
 
 ![2024-11-07_04-00.png](/images/2024-11-07_04-00.png)
 
-works well, read root's history file.. 
+The read succeeded, so I examined root’s shell history.
 
-there is entries to the file .old_pass.bak in the /var/backups directory
+The history pointed to `/var/backups/.old_pass.bak`.
 
-reading the file reveals a potential password for root. 
+That backup contained a candidate root password.
+
 ![2024-11-07_04-09.png](/images/2024-11-07_04-09.png)
 
-attempt to log in as root with that password.
+I tested the candidate with `su`.
 
-Valid root login 
+It authenticated successfully as root.
+
 ![2024-11-07_04-12.png](/images/2024-11-07_04-12.png)
 
 
-also with the last flag..
+## Outcome
+
+The decoded page hint led to access on port `20000`; the application shell provided user access; and a readable backup exposed the root password and final flag.
 
