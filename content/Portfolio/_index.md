@@ -12,6 +12,11 @@ Explore the published lab notes below. Difficulty appears only when the write-up
 
 - [Blue](/portfolio/blue/) — retired Windows SMB lab and exploitation.
 
+### In progress
+
+- [TwoMillion](/portfolio/twomillion/) — invite-code generation and early API enumeration; difficulty not stated in the notes.
+- [Valentine](/portfolio/valentine/) — Easy lab with initial port-discovery evidence only.
+
 ## TryHackMe
 
 ### Medium
