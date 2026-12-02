@@ -1,106 +1,114 @@
-
 +++
 title = "Pyrat"
 date = 2024-11-11T06:01:49
 draft = false
 +++
 
-recon :
+## Reconnaissance
 
-rustscan to find open ports. ![2024-11-11_01-01.png](/images/2024-11-11_01-01.png)
+I used RustScan to identify open ports. ![2024-11-11_01-01.png](/images/2024-11-11_01-01.png)
 
-2 opened ports.. 
+Two ports were open.
 
-scanning :
+## Service identification
 
-nmap scan to identify services and versions.. 
+I used Nmap to identify services and versions.
+
 ![2024-11-11_01-06.png](/images/2024-11-11_01-06.png)
 
-ssh and HTTP server running simple http python server.. 
+The results showed SSH and a Python HTTP service on port `8000`.
 
-Enumeration : 
+## Enumeration
 
-Visit the web server running on port 8000
+I opened the service on port `8000`.
 
 ![2024-11-11_01-11.png](/images/2024-11-11_01-11.png)
 
-Try fuzzing, nothing
+Path discovery did not return a useful result.
 
-checking with burp, the simple http server version, made some research on it and realized there was a github convo based on it.. 
+Burp Suite inspection exposed service details. Research led to a public discussion and proof of concept.
+
 ![2024-11-11_01-57.png](/images/2024-11-11_01-57.png)
 
 
-saw a poc and tried to recreate it on my own end to understand the attack, seemed like i was confident with that route but did not work. 
+I attempted to reproduce the public proof of concept, but that route did not yield access.
 
 ![2024-11-11_02-00.png](/images/2024-11-11_02-00.png)
 
-couldnt write to that directory cause it is a directory, i tried to retrieve a file from the ssh directory from my end.. (in this case known_host) which worked well and i was able to read the content, also tried to move out of the ssh directory and download file![2024-11-11_02-01.png](/images/2024-11-11_02-01.png)
-which worked well as well 
+The attempted write failed because the path was a directory. Reading a known SSH file and traversing to another path did return content, though this did not produce credentials.![2024-11-11_02-01.png](/images/2024-11-11_02-01.png)
 
-since a ssh server is also up, maybe i could try to pull id_rsa or some stuff, it works but the file content only is 'try a basic connection' 
+The traversal response confirmed file-read behavior.
+
+I also requested an SSH private-key path. The response was “try a basic connection,” rather than key material.
 
 ![2024-11-11_02-08.png](/images/2024-11-11_02-08.png)
 
-quite frustrating, peeped a writeup and had another method, ditched that since it did nt work, if anyone knew if i made a mistake could try to reach out to me on X and tell me, it would mean alot.. 
+I consulted another lab write-up for a different approach. The earlier file-read path remained inconclusive.
 
-From the writeup have to connect to the port via netcat and inject a python reverse shell excluding the python suffix. 
+## Initial access
+I connected to the service with Netcat and supplied the Python reverse-shell input indicated by that reference.
 
 ![2024-11-11_03-08.png](/images/2024-11-11_03-08.png)
 
-setup a listener
+I started a listener for the callback.
+
 ![2024-11-11_03-09.png](/images/2024-11-11_03-09.png)
 
-a shell is called back. 
+The target connected back, providing a shell.
 
-uploaded linpeas to the target and got a /dev in /opt dir.
+LinPEAS and manual inspection led me to a development directory under `/opt`.
 
 ![2024-11-11_03-19.png](/images/2024-11-11_03-19.png)
 
-Digging through reveals a hidden folder, the config file stood out, which actually contained the user credentials. 
+A configuration file in a hidden directory contained user credentials.
 
 ![2024-11-11_03-22.png](/images/2024-11-11_03-22.png)
 
-Persistence : 
+## SSH access
 
-login with ssh to get a more stable shell.. ![2024-11-11_03-33.png](/images/2024-11-11_03-33.png)
+I used the recovered credentials for a stable SSH session. ![2024-11-11_03-33.png](/images/2024-11-11_03-33.png)
 
-go for the first user text file.
+I retrieved the user flag.
 
 ![2024-11-11_03-36.png](/images/2024-11-11_03-36.png)
 
-Privilege escalation : 
+## Privilege escalation
 
-checking the current status of the .git folder, a file has been deleted.. 
+I inspected the local Git repository and observed a deleted file.
 
 ![2024-11-11_03-54.png](/images/2024-11-11_03-54.png)
 
-running `git log`  there is a commit added, ![2024-11-11_04-02.png](/images/2024-11-11_04-02.png)
+`git log` exposed the relevant commit. ![2024-11-11_04-02.png](/images/2024-11-11_04-02.png)
 
-using `git show commitname` there is a snippet of the switch_case which basically the switchcase function process some data based on conditions  i.e `if data` is some_endpoint then it calls get_this_endpoint if not then `if data` is shell then it calls exec_python function and drops a shell.
+`git show <commit>` revealed command-dispatch logic, including a branch that could invoke a shell.
 
-Testing that thoery.. 
+I tested the dispatch behavior.
 
 ![2024-11-11_04-15.png](/images/2024-11-11_04-15.png)
 
-typing `some_endpoints` its not defined.. ![2024-11-11_04-15_1.png](/images/2024-11-11_04-15_1.png)
+A guessed endpoint name did not match a valid command. ![2024-11-11_04-15_1.png](/images/2024-11-11_04-15_1.png)
 
-Fuzz with a custom script as mentioned in the room description.. 
+I used a custom script to test candidate command names, as suggested by the room description.
+
 ![2024-11-11_04-23.png](/images/2024-11-11_04-23.png)
 
-got a hit on `admin` . 
+The script identified `admin` as a valid input.
 
 ![2024-11-11_05-29.png](/images/2024-11-11_05-29.png)
 
 
-Using admin as input.. 
+I submitted `admin` to the service.
+
 ![2024-11-11_05-32.png](/images/2024-11-11_05-32.png)
 
-bruteforcing for password too.. 
+The service then required a password, which I tested with an adapted script.
 
-modifying same script..
+The modified script is shown below.
 
 ![2024-11-11_05-47.png](/images/2024-11-11_05-47.png)
 
-after getting the right password, got logged as admin and typed shell automatically got drop to a root shell..
+After finding a valid password, I authenticated as admin and invoked `shell`. The resulting shell ran as root.
 
-thanks. 
+## Outcome
+
+A service-level reverse shell exposed credentials for SSH. Git history and command enumeration then revealed an admin path to a root shell.
