@@ -6,6 +6,12 @@ layout: curated
 
 Explore the published lab notes below. Difficulty appears only when the write-up states it; other entries remain unrated until verified.
 
+## Hack The Box
+
+### Easy
+
+- [Blue](/portfolio/blue/) — retired Windows SMB lab and exploitation.
+
 ## TryHackMe
 
 ### Medium
