@@ -10,61 +10,61 @@ tags: ["Easy", "Windows", "SMB"]
 **Platform:** Hack The Box · **Difficulty:** Easy · **Status:** Retired
 
 ## Reconnaissance
-Started with a rust-scan to check for open ports on the target system. Our scan result shows, we have quite amount of ports: 135,139,445.  and some other open ports. 
-![Blue lab screenshot 1](https://raw.githubusercontent.com/Christianvipp/christianvipp.github.io/main/2023-09-17_11-47.png)
 
-## Enumeration
-I ran a nmap scan to enumerate the open ports for services and versions and operating system identification using the -O flag in nmap and i set the timing template to T4 so it can run quite fast. ![Blue lab screenshot 2](https://raw.githubusercontent.com/Christianvipp/christianvipp.github.io/main/2023-09-17_11-47_1.png)
-![Blue lab screenshot 3](https://raw.githubusercontent.com/Christianvipp/christianvipp.github.io/main/2023-09-17_11-47_2.png)
+I used RustScan to identify exposed TCP services. The results included ports `135`, `139`, and `445`, along with other open ports. Ports `139` and `445` made SMB a useful starting point for further investigation.
 
- I  performed an nmap scan on the open smb port to enumerate and identify potential vulnerabilities. i also ran a enum4linux scan but didn't get any good information back so i continued with the enumeration
- 
- ![Blue lab screenshot 4](https://raw.githubusercontent.com/Christianvipp/christianvipp.github.io/main/2023-09-17_11-48.png)
+![Initial RustScan results](https://raw.githubusercontent.com/Christianvipp/christianvipp.github.io/main/2023-09-17_11-47.png)
 
-The scan result came back with a vulnerability scored HIGH and its a potential remote code execution in the smb server version 1. We also get information about the exploit plus some additional information! 
+## Service and vulnerability enumeration
 
-Researching it gave me an information that the exploit is included in the metasploit exploit modules.
+I followed up with Nmap to identify services and versions on the open ports. The scan used `-O` for operating system detection and `-T4` as its timing template.
 
+![Nmap service scan](https://raw.githubusercontent.com/Christianvipp/christianvipp.github.io/main/2023-09-17_11-47_1.png)
 
-This is the vulnerability description.  ![Blue lab screenshot 5](https://raw.githubusercontent.com/Christianvipp/christianvipp.github.io/main/2023-09-17_12-03.png)
+![Nmap scan details](https://raw.githubusercontent.com/Christianvipp/christianvipp.github.io/main/2023-09-17_11-47_2.png)
 
-## Exploitation
-i will fire metasploit. After searching for the exploit and getting it, i proceeded to set the necessary information metasploit needed to cary out a successful exploit on the target system: 
+I then focused the Nmap checks on SMB. An `enum4linux` run did not produce information that advanced this investigation.
 
-RHOST : Target's ip
-RPORT : Target's port ( default to 445/smb)
-LHOST : Attacker's ip
-LPORT: Attacker's port to listen on
- and type run.
- ![Blue lab screenshot 6](https://raw.githubusercontent.com/Christianvipp/christianvipp.github.io/main/2023-09-17_11-51.png)
+![SMB enumeration results](https://raw.githubusercontent.com/Christianvipp/christianvipp.github.io/main/2023-09-17_11-48.png)
 
-Metasploit successfully exploited the target giving us a meterpreter shell to the target. let's enumerate futher.![Blue lab screenshot 7](https://raw.githubusercontent.com/Christianvipp/christianvipp.github.io/main/2023-09-17_12-18.png)
+The SMB vulnerability check reported a high-severity, potential remote code execution issue affecting SMBv1. At this stage, the scan was an indication of exposure; exploitation provided the practical confirmation.
 
-Running getuid command gives an output that we are NT AUTHORITY  which is the highest level user in a windows system similar to root user on linux systems.
+![Reported SMB vulnerability](https://raw.githubusercontent.com/Christianvipp/christianvipp.github.io/main/2023-09-17_12-03.png)
 
-Sotherefore we do not need to enumerate for privilege escalation. Navigated to the admin ddesktop directory and got the root flag.![Blue lab screenshot 8](https://raw.githubusercontent.com/Christianvipp/christianvipp.github.io/main/2023-09-17_12-24.png)
+## Exploitation with Metasploit
 
-We can also perform a this attack using a public exploit on availabe on the web, After 1 search i got this github page    https://github.com/d4t4s3c/Win7Blue . 
+I located the corresponding Metasploit module and configured its target and callback settings:
 
-i cloned the repo to my attacker's machine and gave it the executable permissions.
+| Setting | Purpose |
+| --- | --- |
+| `RHOSTS` | Target address |
+| `RPORT` | Target SMB port, normally `445` |
+| `LHOST` | Attacker address for the callback |
+| `LPORT` | Callback listener port |
 
-![Blue lab screenshot 9](https://raw.githubusercontent.com/Christianvipp/christianvipp.github.io/main/2023-09-17_12-45.png)
+![Metasploit configuration](https://raw.githubusercontent.com/Christianvipp/christianvipp.github.io/main/2023-09-17_11-51.png)
 
+Running the module returned a Meterpreter session. I checked the session identity with `getuid`, which reported `NT AUTHORITY\\SYSTEM`. The session therefore already had system-level privileges; a separate privilege escalation step was unnecessary. I accessed the administrator's desktop and retrieved the root flag.
 
+![Meterpreter session](https://raw.githubusercontent.com/Christianvipp/christianvipp.github.io/main/2023-09-17_12-18.png)
 
-i gave the file executable permissions.
-![Blue lab screenshot 10](https://raw.githubusercontent.com/Christianvipp/christianvipp.github.io/main/2023-09-17_12-34.png)
+![Privilege check and flag](https://raw.githubusercontent.com/Christianvipp/christianvipp.github.io/main/2023-09-17_12-24.png)
 
-Now, let's run the exploit and exploit the target.
+## Alternative public exploit
 
-We get some vital information we need to specify for the exploit to work because in some cases the exploit might not work if we specify the wrong target architecture. ![Blue lab screenshot 11](https://raw.githubusercontent.com/Christianvipp/christianvipp.github.io/main/2023-09-17_12-36.png)
+I also tested the public [Win7Blue exploit](https://github.com/d4t4s3c/Win7Blue). After cloning it to the attacker machine, I made the relevant file executable and reviewed its target architecture and network parameters before running it.
 
-We also get to input the target's ip and the attacker's ip which is mine and the lport which the port i want to listen on, similar to metapsloit right? 
+![Cloned exploit](https://raw.githubusercontent.com/Christianvipp/christianvipp.github.io/main/2023-09-17_12-45.png)
 
+![Executable permission](https://raw.githubusercontent.com/Christianvipp/christianvipp.github.io/main/2023-09-17_12-34.png)
+![Exploit options](https://raw.githubusercontent.com/Christianvipp/christianvipp.github.io/main/2023-09-17_12-36.png)
 
-![Blue lab screenshot 12](https://raw.githubusercontent.com/Christianvipp/christianvipp.github.io/main/2023-09-17_12-45_1.png)
+I supplied the target address, attacker address, and listener port, then started a Netcat listener to receive the callback. This route also returned a shell with `NT AUTHORITY\\SYSTEM` privileges.
 
-Make sure to setup a netcat listener so you can get the request before you run the exploit.
-![Blue lab screenshot 13](https://raw.githubusercontent.com/Christianvipp/christianvipp.github.io/main/2023-09-17_12-55.png)
+![Target and callback configuration](https://raw.githubusercontent.com/Christianvipp/christianvipp.github.io/main/2023-09-17_12-45_1.png)
 
-i got a shell and we are nt authority, thank you for reading. Till next time hackers.
+![Netcat listener and resulting shell](https://raw.githubusercontent.com/Christianvipp/christianvipp.github.io/main/2023-09-17_12-55.png)
+
+## Outcome
+
+Both documented approaches yielded system-level access in this retired lab. The SMB scan suggested a vulnerability, while the returned sessions confirmed exploitability on this target.
