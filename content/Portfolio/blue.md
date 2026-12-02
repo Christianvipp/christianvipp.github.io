@@ -44,7 +44,7 @@ I located the corresponding Metasploit module and configured its target and call
 
 ![Metasploit configuration](https://raw.githubusercontent.com/Christianvipp/christianvipp.github.io/main/2023-09-17_11-51.png)
 
-Running the module returned a Meterpreter session. I checked the session identity with `getuid`, which reported `NT AUTHORITY\\SYSTEM`. The session therefore already had system-level privileges; a separate privilege escalation step was unnecessary. I accessed the administrator's desktop and retrieved the root flag.
+Running the module returned a Meterpreter session. I checked the session identity with `getuid`, which reported `NT AUTHORITY\SYSTEM`. The session therefore already had system-level privileges; a separate privilege escalation step was unnecessary. I accessed the administrator's desktop and retrieved the root flag.
 
 ![Meterpreter session](https://raw.githubusercontent.com/Christianvipp/christianvipp.github.io/main/2023-09-17_12-18.png)
 
@@ -59,7 +59,7 @@ I also tested the public [Win7Blue exploit](https://github.com/d4t4s3c/Win7Blue)
 ![Executable permission](https://raw.githubusercontent.com/Christianvipp/christianvipp.github.io/main/2023-09-17_12-34.png)
 ![Exploit options](https://raw.githubusercontent.com/Christianvipp/christianvipp.github.io/main/2023-09-17_12-36.png)
 
-I supplied the target address, attacker address, and listener port, then started a Netcat listener to receive the callback. This route also returned a shell with `NT AUTHORITY\\SYSTEM` privileges.
+I supplied the target address, attacker address, and listener port, then started a Netcat listener to receive the callback. This route also returned a shell with `NT AUTHORITY\SYSTEM` privileges.
 
 ![Target and callback configuration](https://raw.githubusercontent.com/Christianvipp/christianvipp.github.io/main/2023-09-17_12-45_1.png)
 
