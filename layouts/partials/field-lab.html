@@ -32,13 +32,13 @@
 </style>
 <script>
 (() => {
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('quiet-site');
   for (const button of document.querySelectorAll('.field-cell')) {
     const canvas = button.querySelector('canvas');
     const ctx = canvas.getContext('2d');
     if (!ctx) continue;
     const scene = button.dataset.scene;
-    const red = '#ff4356', pale = '#ffd9d6', dim = '#91414d';
+    const pale = '#ffd9d6', dim = '#91414d';
     let x = 0, y = 0, age = 3, frame = 0, previous = 0, lit = false;
     const line = (points, color, width = 1, fill = null) => {
       ctx.beginPath();
@@ -55,6 +55,7 @@
       const scale=Math.min(w/320,h/196);
       ctx.setTransform(scale,0,0,scale,w/2,h/2);
       for(let i=-192;i<=192;i+=12) for(let j=-108;j<=108;j+=12) dot(i,j,.75,'#79444c');
+      const red=lit?'#ff8292':'#ff4356';
       const wave=Math.max(0,1-age/1.5);
       const spread=Math.sin(Math.min(age/1.5,1)*Math.PI)*24;
       ctx.lineJoin='round';ctx.lineCap='round';
@@ -104,18 +105,19 @@
       }
     }
     function tick(now){
+      if(reduced()){age=3;frame=0;draw();return;}
       age+=Math.min(.06,(now-previous)/1000);previous=now;draw();
       frame=age<1.6?requestAnimationFrame(tick):0;
     }
     function burst(){
       lit=!lit;
-      if(reduced.matches){age=3;draw();return;}
+      if(reduced()){age=3;draw();return;}
       age=0;previous=performance.now();
       if(!frame) frame=requestAnimationFrame(tick);
     }
     button.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')burst();});
     button.addEventListener('pointermove',e=>{
-      if(reduced.matches)return;
+      if(reduced())return;
       const rect=button.getBoundingClientRect();
       x=2*(e.clientX-rect.left)/rect.width-1;y=2*(e.clientY-rect.top)/rect.height-1;draw();
     });
