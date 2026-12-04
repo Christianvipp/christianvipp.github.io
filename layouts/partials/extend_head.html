@@ -2,4 +2,4 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="/js/inner-motion.js" defer></script>
-<script src="/js/kinetic.js" defer></script>
+<script src="/js/kinetic.js?v={{ readFile "static/js/kinetic.js" | sha256 | truncate 12 "" }}" defer></script>
