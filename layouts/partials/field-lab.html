@@ -1,0 +1,131 @@
+<section class="tracks field-lab" id="research-directions">
+  <div class="wrap">
+    <div class="kicker">02 / RESEARCH DIRECTIONS</div>
+    <h2>Three fields.<br><span>One systems mindset.</span></h2>
+    <p class="lab-guide">Move over a field to explore. Click or tap to release a burst.</p>
+    <div class="field-grid">
+      {{ range slice (dict "key" "shield" "name" "Cybersecurity" "action" "Pulse the shield" "desc" "Investigating how systems fail and what their defenses reveal.")
+                     (dict "key" "neural" "name" "Artificial intelligence" "action" "Fire the network" "desc" "Testing how signals travel through a model and shape its decisions.")
+                     (dict "key" "arm" "name" "Robotics" "action" "Guide the arm" "desc" "Exploring how software decisions become movement in the physical world.") }}
+      <button class="field-cell" type="button" data-scene="{{ .key }}" aria-label="{{ .name }}. {{ .action }}">
+        <canvas aria-hidden="true"></canvas>
+        <span class="field-copy"><strong>{{ .name }}</strong><span>{{ .desc }}</span><b>{{ .action }} ↗</b></span>
+      </button>
+      {{ end }}
+    </div>
+  </div>
+</section>
+<style>
+.field-lab h2 {margin-bottom:20px}
+.lab-guide {color:#bfb5b8;margin:0 0 32px}
+.field-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.field-cell {position:relative;min-width:0;display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0;overflow:hidden;border:1px solid #443539;border-radius:20px;color:#fff;font:inherit;cursor:crosshair;background:radial-gradient(ellipse at 50% 24%,#3c141c 0%,#180f13 55%,#111 90%);transition:border-color .25s,box-shadow .25s}
+.field-cell:is(:hover,:focus-visible) {border-color:#ff5964;box-shadow:0 10px 40px #710c1a55}
+.field-cell canvas {width:100%;height:auto;aspect-ratio:1.55;display:block;border-bottom:1px solid #463037}
+.field-copy {padding:22px;display:grid;gap:12px;flex:1}
+.field-copy strong {font-size:clamp(21px,2vw,30px);letter-spacing:-.05em;line-height:1.1}
+.field-copy span {font-size:14px;line-height:1.55;color:#cdc0c4}
+.field-copy b {align-self:end;color:#ff8690;font-size:12px}
+.field-cell:focus-visible {outline:3px solid white;outline-offset:3px}
+@media(max-width:800px){.field-grid{grid-template-columns:1fr}.field-cell{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}.field-cell canvas{border:0}.field-copy{padding:16px}}
+@media(max-width:480px){.field-cell{display:flex}.field-cell canvas{aspect-ratio:1.8}.field-copy{padding:20px}}
+</style>
+<script>
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  for (const button of document.querySelectorAll('.field-cell')) {
+    const canvas = button.querySelector('canvas');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) continue;
+    const scene = button.dataset.scene;
+    const red = '#ff4356', pale = '#ffd9d6', dim = '#91414d';
+    let x = 0, y = 0, age = 3, frame = 0, previous = 0, lit = false;
+    const line = (points, color, width = 1, fill = null) => {
+      ctx.beginPath();
+      points.forEach(([a,b],i) => i ? ctx.lineTo(a,b) : ctx.moveTo(a,b));
+      if (fill) {ctx.closePath();ctx.fillStyle = fill;ctx.fill();}
+      ctx.strokeStyle = color;ctx.lineWidth = width;ctx.stroke();
+    };
+    const dot = (a,b,r,color) => {
+      ctx.beginPath();ctx.arc(a,b,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+    };
+    function draw() {
+      const w=canvas.width, h=canvas.height;
+      ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,w,h);
+      const scale=Math.min(w/320,h/196);
+      ctx.setTransform(scale,0,0,scale,w/2,h/2);
+      for(let i=-192;i<=192;i+=12) for(let j=-108;j<=108;j+=12) dot(i,j,.75,'#79444c');
+      const wave=Math.max(0,1-age/1.5);
+      const spread=Math.sin(Math.min(age/1.5,1)*Math.PI)*24;
+      ctx.lineJoin='round';ctx.lineCap='round';
+      ctx.save();ctx.translate(x*6,y*4);
+      if(scene==='shield'){
+        for(let i=3;i>=0;i--){
+          ctx.save();ctx.translate((i-1.5)*(5+spread*.55),-i*2);
+          const edge=[[0,-58],[45,-40],[40,11],[26,37],[0,56],[-26,37],[-40,11],[-45,-40],[0,-58]];
+          line(edge,i?dim:pale,1.4,i?'#38151f':'#651629');
+          if(!i){line([[-23,-7],[-5,12],[25,-22]],pale,5);line([[0,-48],[34,-35],[30,10],[18,31],[0,44]],red,1.4);}
+          ctx.restore();
+        }
+      } else if(scene==='neural'){
+        const layers=[3,5,4,2].map((n,i)=>Array.from({length:n},(_,j)=>[(i-1.5)*55+(i-1.5)*spread*.22,(j-(n-1)/2)*25+Math.sin(j*2+i+x)*y*7]));
+        layers.forEach((column,i)=>column.forEach(([a,b],j)=>{
+          (layers[i+1]||[]).forEach(([c,d],k)=>{
+            if((k+j)%3===2)return;
+            line([[a,b],[c,d]],dim);
+            const t=age*3-i*.85;
+            if(t>=0&&t<=1)dot(a+(c-a)*t,b+(d-b)*t,3,pale);
+          });
+        }));
+        layers.forEach((column,i)=>column.forEach(([a,b])=>{
+          dot(a,b,6.5,'#ff334f');dot(a,b,3.3,lit||Math.abs(age*3-i)<.7?pale:'#791b32');
+        }));
+      } else {
+        const base=[-46,45], elbow=[-55+x*10,-13+y*10], wrist=[24+x*30,-42+y*22], tip=[wrist[0]+22,wrist[1]+24];
+        line([[-84,62],[0,62]],dim,3);line([[-67,55],[-26,55]],pale,5);
+        for(const [a,b] of [[base,elbow],[elbow,wrist],[wrist,tip]]){
+          line([a,b],'#ff7b83',13);line([a,b],'#501524',8);
+        }
+        for(const [a,b] of [base,elbow,wrist]){dot(a,b,9,red);dot(a,b,5,'#38131f');dot(a,b,2,pale);}
+        const [a,b]=tip,g=9+spread*.5;
+        for(const sign of [-1,1])line([[a,b],[a+sign*g,b+9],[a+sign*(g-3),b+17]],pale,3);
+        const cy=b+25+spread*.7;
+        line([[a,cy-7],[a+7,cy],[a,cy+7],[a-7,cy],[a,cy-7]],red,2,'#96253c');
+      }
+      ctx.restore();
+      if(wave>0){
+        ctx.globalAlpha=wave;
+        for(let i=0;i<32;i++){
+          const theta=i*2.39996, speed=40+(i%7)*12, r=34+age*speed;
+          const a=Math.cos(theta)*r,b=Math.sin(theta)*r*.72;
+          line([[a,b],[a+Math.cos(theta)*(3+i%6),b+Math.sin(theta)*5]],i%4?pale:red,1+i%2);
+        }
+        ctx.globalAlpha=1;
+      }
+    }
+    function tick(now){
+      age+=Math.min(.06,(now-previous)/1000);previous=now;draw();
+      frame=age<1.6?requestAnimationFrame(tick):0;
+    }
+    function burst(){
+      lit=!lit;
+      if(reduced.matches){age=3;draw();return;}
+      age=0;previous=performance.now();
+      if(!frame) frame=requestAnimationFrame(tick);
+    }
+    button.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')burst();});
+    button.addEventListener('pointermove',e=>{
+      if(reduced.matches)return;
+      const rect=button.getBoundingClientRect();
+      x=2*(e.clientX-rect.left)/rect.width-1;y=2*(e.clientY-rect.top)/rect.height-1;draw();
+    });
+    button.addEventListener('pointerleave',()=>{x=0;y=0;draw();});
+    button.addEventListener('click',burst);
+    const resize=()=>{
+      const dpi=Math.min(devicePixelRatio||1,2);
+      canvas.width=Math.round(canvas.clientWidth*dpi);canvas.height=Math.round(canvas.clientHeight*dpi);draw();
+    };
+    new ResizeObserver(resize).observe(canvas);resize();
+  }
+})();
+</script>
