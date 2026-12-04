@@ -47,3 +47,5 @@ The original notes do not clearly identify a platform and difficulty for these e
 - [Empire Breakout](/portfolio/empire-breakout/) — Samba and web service enumeration.
 - [Pyrat](/portfolio/pyrat/) — Python web service investigation.
 - [Whyhackme](/portfolio/whyhackme/) — FTP, web application, and browser based attack path.
+- [LazySysAdmin](/portfolio/lazysysadmin/) — exposed backups and WordPress credential reuse.
+- [Sepukku](/portfolio/sepukku/) — exposed authentication material and restricted-shell boundaries.
