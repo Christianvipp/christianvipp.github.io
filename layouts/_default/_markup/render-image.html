@@ -1,6 +1,12 @@
 {{- $src := .Destination -}}
+{{- if and (strings.HasPrefix $src "/images/") (in $src "%2520") -}}
+    {{- $candidate := replace $src "%2520" "%20" -}}
+    {{- if fileExists (printf "static%s" (replace $candidate "%20" " ")) -}}
+        {{- $src = $candidate -}}
+    {{- end -}}
+{{- end -}}
 {{- if (strings.HasPrefix $src "Pasted image") -}}
     <img src="/images/{{ $src }}" alt="{{ .Text }}" />
 {{- else -}}
-    <img src="{{ .Destination | safeURL }}" alt="{{ .Text }}" />
+    <img src="{{ $src | safeURL }}" alt="{{ .Text }}" />
 {{- end -}}
