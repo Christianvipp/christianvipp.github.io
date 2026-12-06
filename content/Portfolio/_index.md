@@ -19,6 +19,16 @@ Explore the published lab notes below. Difficulty appears only when the write-up
 
 ## TryHackMe
 
+### Easy
+
+- [Bounty Hacker](/portfolio/bounty-hacker/) — anonymous file exposure and excessive backup permissions.
+- [RootMe](/portfolio/rootme/) — upload handling and an interpreter with elevated permissions.
+- [Res](/portfolio/res/) — isolation between database and web services, and excessive local privileges.
+
+### Difficulty not stated
+
+- [Brute It](/portfolio/brute-it/) — exposed key material and verified user and root sessions.
+
 ### Medium
 
 - [Include](/portfolio/include/) — web application and service enumeration, IDOR, and exploitation.
@@ -49,3 +59,5 @@ The original notes do not clearly identify a platform and difficulty for these e
 - [Whyhackme](/portfolio/whyhackme/) — FTP, web application, and browser based attack path.
 - [LazySysAdmin](/portfolio/lazysysadmin/) — exposed backups and WordPress credential reuse.
 - [Sepukku](/portfolio/sepukku/) — exposed authentication material and restricted-shell boundaries.
+- [CMesS](/portfolio/cmess/) — development credential exposure and unsafe backup processing.
+- [Mustacchio](/portfolio/mustacchio/) — public backup exposure, XML file disclosure, and a privileged helper.
