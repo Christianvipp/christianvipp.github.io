@@ -1,15 +1,103 @@
-<a class="site-skip" href="#content">Skip to content</a>
+<style>
+:root{--ink:#faf8f6;--red:#e8000d;--gutter:clamp(24px,6vw,152px);--edge:calc(var(--gutter) - 8px);--rail:#ffffff1a;--nav:clamp(72px,10.6svh,118px);--paper:#0a0a0a}
+:root.red{--paper:#a00009;--rail:#ffffff35}
+.skip-ao{position:fixed;left:1em;top:-100px;z-index:60;padding:12px;background:white;color:black}
+.skip-ao:focus{top:12px}
+.mast{position:fixed;z-index:50;top:0;left:0;right:0;height:var(--nav);display:grid;grid-template-columns:1fr 1fr;padding:0 var(--gutter);align-items:center;color:var(--ink);font:700 clamp(12px,1.05vw,17px)/1.2 Syne,Arial,sans-serif;text-transform:uppercase;transition:background .3s}
+.mast.scrolled,.mast.open{background:linear-gradient(var(--paper),transparent)}
+.mast a,.mast button{background:none;color:inherit;box-shadow:none;border:0;text-transform:inherit;font:inherit;cursor:pointer;text-decoration:none;padding:12px 0;transition:color .2s}
+.mast nav{display:flex;justify-content:space-between;align-items:center;padding-left:8px;gap:12px}
+.mast .brand{width:max-content;font-size:clamp(15px,1.35vw,23px);font-weight:800;letter-spacing:-.045em}
+.brand span,.mast :is(a,button):hover{color:#ff3842}
+.red .brand span,.red .mast :is(a,button):hover{color:#ffcecf}
+.mast .toggle,.mast .compact{display:none}
+@media(max-width:1100px){.mast{grid-template-columns:40% 60%}}
+@media(max-width:780px){
+  :root{--nav:72px;--gutter:24px}
+  .mast{display:flex;justify-content:space-between}
+  .mast .toggle{display:grid;gap:8px;padding:14px 0 14px 16px}
+  .toggle:before,.toggle:after{content:"";width:26px;height:2px;background:currentColor;transition:transform .25s}
+  .open .toggle:before{transform:translateY(5px) rotate(45deg)}
+  .open .toggle:after{transform:translateY(-5px) rotate(-45deg)}
+  .mast nav{display:none}
+  .mast.open{background:var(--paper)}
+  .open nav{display:grid;position:absolute;inset:100% 0 auto;max-height:calc(100dvh - var(--nav));overflow:auto;background:var(--paper);padding:10px var(--gutter) 32px;gap:0;grid-template-columns:1fr}
+  .mast .compact{display:block}
+  .mast nav>*{font-size:clamp(18px,3.8svh,34px);letter-spacing:-.04em;border-top:1px solid var(--rail);text-align:left}
+  .mast nav button{order:2;font-size:15px}
+}
+html.still,html.still *,html.still *:before,html.still *:after{animation-play-state:paused!important;transition:none!important;scroll-behavior:auto!important}
+</style>
+{{ if not .IsHome }}
+<style>
+html{scroll-padding-top:calc(var(--nav) + 18px)}
+body#top{background:var(--paper);color:var(--ink);padding-top:var(--nav);font-family:Syne,Arial,sans-serif}
+body#top .mast{background:var(--paper);border-bottom:1px solid var(--rail)}
+body#top .main{position:relative;max-width:1480px;width:100%;margin:auto;padding-inline:var(--gutter);box-sizing:border-box}
+body#top .main:before{content:"";position:absolute;inset:0 var(--edge);border-inline:1px solid var(--rail);pointer-events:none}
+body#top .main :is(.page-header,.article-head) h1{color:var(--ink);-webkit-text-fill-color:currentColor;background:none;text-transform:uppercase;letter-spacing:-.05em;line-height:1;font-size:clamp(34px,5.6vw,88px);overflow-wrap:anywhere}
+body#top .portfolio-index h2{color:var(--ink);border-top:1px solid var(--rail);padding-top:32px}
+body#top .portfolio-index h3{color:#ff656a}
+body#top .portfolio-index li{border:0;border-bottom:1px solid var(--rail);background:transparent;box-shadow:none;padding:18px 0;border-radius:0}
+body#top .portfolio-index li a{color:var(--ink);font-weight:700}
+body#top .portfolio-index li:hover a{text-decoration:underline;text-decoration-color:#ff3842}
+html.red body#top{background:linear-gradient(#780409, #0a0a0a 650px) fixed;--paper:#780409}
+html.red body#top .main :is(.article-description,.post-description,.portfolio-index h3){color:#fff}
+html.still .main *{opacity:1!important;transform:none!important}
+</style>
 <div class="inner-progress" aria-hidden="true"></div>
-<header class="site-top">
-  <div class="site-top-inner">
-    <a class="site-brand" href="/" aria-label="Ayodeji Olatunbosun home">AO<span>.</span></a>
-    <nav class="site-nav" aria-label="Primary navigation">
-      <a href="/#work">Work</a>
-      <a href="/portfolio/">Write-ups</a>
-      <a href="/posts/">Research</a>
-      <a href="/projects-and-tools/">Projects</a>
-      <a href="/#about">About</a>
-    </nav>
-    <a class="site-github" href="https://github.com/Christianvipp" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-  </div>
+{{ end }}
+<a class="skip-ao" href="#content">Skip to content</a>
+<header class="mast" id="mast">
+  <a class="brand" href="/" aria-label="Ayodeji Olatunbosun home">Ayodeji<span>.</span>O</a>
+  <button class="toggle" type="button" aria-expanded="false" aria-label="Menu" aria-controls="sections"></button>
+  <nav id="sections" aria-label="Main">
+    <a href="/#work">Work</a>
+    <a href="/portfolio/">Write-ups</a>
+    <a href="/#contact">Contact</a>
+    <button class="mode" type="button" aria-label="Red theme" aria-pressed="false">Theme [B]</button>
+    <button class="motion" type="button" aria-label="Play animations" aria-pressed="true">Motion [+]</button>
+    <a class="compact" href="/projects-and-tools/">Projects</a>
+    <a class="compact" href="/posts/">Research</a>
+    <a class="compact" href="/#about">About</a>
+    <a class="compact" href="https://github.com/Christianvipp">GitHub</a>
+  </nav>
 </header>
+<script>
+(() => {
+  const root=document.documentElement, bar=document.getElementById('mast');
+  const menu=bar.querySelector('.toggle'), mode=bar.querySelector('.mode'), motion=bar.querySelector('.motion');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  function preference(key,fallback){
+    try{return localStorage.getItem('ao-'+key)??fallback}catch{return fallback}
+  }
+  function save(key,value){try{localStorage.setItem('ao-'+key,value)}catch{}}
+  function palette(red){
+    root.classList.toggle('red',red);
+    mode.textContent=red?'Theme [R]':'Theme [B]';
+    mode.setAttribute('aria-pressed',String(red));
+  }
+  function animate(on){
+    root.classList.toggle('still',!on);
+    motion.textContent=on?'Motion [+]':'Motion [–]';
+    motion.setAttribute('aria-pressed',String(on));
+    document.dispatchEvent(new Event('motionchange'));
+  }
+  function open(on){
+    bar.classList.toggle('open',on);
+    menu.setAttribute('aria-expanded',String(on));
+    menu.setAttribute('aria-label',on?'Close menu':'Menu');
+  }
+  palette(preference('theme','black')==='red');
+  animate(preference('motion',reduce.matches?'off':'on')==='on');
+  reduce.addEventListener('change',()=>animate(!reduce.matches));
+  mode.onclick=()=>{const red=!root.classList.contains('red');palette(red);save('theme',red?'red':'black')};
+  motion.onclick=()=>{const on=root.classList.contains('still');animate(on);save('motion',on?'on':'off')};
+  menu.onclick=()=>open(!bar.classList.contains('open'));
+  document.addEventListener('click',e=>{if(!bar.contains(e.target)||e.target.closest('a'))open(false)});
+  bar.addEventListener('focusout',e=>{if(e.relatedTarget&&!bar.contains(e.relatedTarget))open(false)});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bar.classList.contains('open')){open(false);menu.focus()}});
+  const update=()=>bar.classList.toggle('scrolled',scrollY>20);
+  addEventListener('scroll',update,{passive:true});update();
+})();
+</script>
